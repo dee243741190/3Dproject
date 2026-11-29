@@ -128,6 +128,7 @@ public sealed class MainMenuController : MonoBehaviour
 
         // 镜头交接完成后才允许玩家移动和转动视角。
         SetGameplayControl(true);
+        AudioManager.Instance?.PlayGameplayMusic();
         // 新游戏正式开始时接取初始任务；没有任务管理器时安全跳过。
         QuestManager.Instance?.AcceptStartingQuest();
         Cursor.lockState = CursorLockMode.Locked;

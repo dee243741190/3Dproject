@@ -23,6 +23,10 @@ public class PlayerController : MonoBehaviour
     public LayerMask Ground; //地面检测层级
     bool grounded; 
 
+    [Header("Footsteps")]
+    [SerializeField] private AudioSource footstepSource;
+    [SerializeField] private AudioClip[] footstepClips;
+
     public Transform orientation; //角色方向参考
 
     float horizontalInput; //水平方向输入
@@ -38,10 +42,24 @@ public class PlayerController : MonoBehaviour
     public bool IsPushing => pushedBox != null;
     public Vector3 PushDirection => pushDirection;
 
+    public void PlayFootstep()
+    {
+        if (!isActiveAndEnabled || !grounded || IsPushing)
+            return;
+
+        AudioManager.Instance?.PlayFootstep(footstepSource, footstepClips);
+    }
+
+    private void Awake()
+    {
+        animator = GetComponentInChildren<Animator>();
+        if (animator != null && animator.gameObject != gameObject)
+            animator.gameObject.AddComponent<FootstepAnimationEvents>().Player = this;
+    }
+
     void Start()
     {
         rb = GetComponent<Rigidbody>();
-        animator = GetComponentInChildren<Animator>();
         rb.freezeRotation = true; //冻结刚体旋转，防止角色倾斜
     }
 
@@ -66,6 +84,7 @@ public class PlayerController : MonoBehaviour
         {
             animator.SetBool("Run", false);
             animator.SetBool("Push", true);
+            AudioManager.Instance?.SetPushLoopPlaying(verticalInput > 0f);
         }
         else
         {
@@ -210,6 +229,7 @@ public class PlayerController : MonoBehaviour
             return;
 
         pushedBox = null;
+        AudioManager.Instance?.SetPushLoopPlaying(false);
         pushDirection = Vector3.zero; 
         if (animator != null)
             animator.SetBool("Push", false); //退出推箱动画，恢复待机或普通移动动画。
@@ -221,4 +241,16 @@ public class PlayerController : MonoBehaviour
         EndPush();
     }
 
+}
+
+// 动画事件发送给 Animator 所在对象，由运行时添加的组件转发给玩家根对象。
+internal sealed class FootstepAnimationEvents : MonoBehaviour
+{
+    internal PlayerController Player { get; set; }
+
+    public void PlayFootstep()
+    {
+        if (Player != null)
+            Player.PlayFootstep();
+    }
 }
