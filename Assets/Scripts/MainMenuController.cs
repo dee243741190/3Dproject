@@ -16,7 +16,7 @@ public sealed class MainMenuController : MonoBehaviour
     [SerializeField] private Button newGameButton;
     [SerializeField] private Button settingsButton;
     [SerializeField] private Button quitButton;
-    [Min(0f)] [SerializeField] private float fadeOutDuration = 0.6f;
+    [Min(0f)][SerializeField] private float fadeOutDuration = 0.6f;
 
     // 进入游戏后需要启用的玩家移动和镜头控制脚本。
     [Header("New Game")]
@@ -32,7 +32,7 @@ public sealed class MainMenuController : MonoBehaviour
     // 游戏 HUD 在主菜单阶段隐藏，镜头切换完成后再淡入。
     [Header("Gameplay UI")]
     [SerializeField] private CanvasGroup gameUI;
-    [Min(0f)] [SerializeField] private float gameUIFadeDuration = 0.6f;
+    [Min(0f)][SerializeField] private float gameUIFadeDuration = 0.6f;
 
     // Cinemachine 镜头引用：用于把画面从菜单镜头交接给第三人称镜头。
     [Header("Camera handoff")]
@@ -42,26 +42,12 @@ public sealed class MainMenuController : MonoBehaviour
 
     private void Awake()
     {
-        // Inspector 未绑定时，尝试按场景对象名称自动寻找游戏 UI。
-        if (gameUI == null)
-        {
-            GameObject root = GameObject.Find("GameUI");
-            if (root != null) gameUI = root.GetComponent<CanvasGroup>();
-        }
         if (gameUI != null)
         {
             // 主菜单显示期间隐藏 HUD，并禁止 HUD 拦截鼠标点击。
             gameUI.alpha = 0f;
             gameUI.interactable = false;
             gameUI.blocksRaycasts = false;
-        }
-        // 为镜头引用提供自动查找兜底；仍建议优先在 Inspector 中绑定。
-        if (cameraBrain == null) cameraBrain = FindObjectOfType<CinemachineBrain>();
-        if (gameplayCamera == null) gameplayCamera = FindObjectOfType<CinemachineFreeLook>();
-        if (menuCamera == null)
-        {
-            GameObject root = GameObject.Find("BeginCamera");
-            if (root != null) menuCamera = root.GetComponent<CinemachineVirtualCamera>();
         }
         // 确保菜单拥有 CanvasGroup，供透明度和交互状态切换使用。
         if (menuCanvasGroup == null)
@@ -109,8 +95,12 @@ public sealed class MainMenuController : MonoBehaviour
 
     private IEnumerator StartNewGameRoutine()
     {
-        // 第一阶段：淡出主菜单，然后关闭它的显示和射线拦截。
-        yield return FadeCanvasGroup(menuCanvasGroup, 0f, fadeOutDuration);
+        // 菜单画面和音乐一起淡出，全部结束后才开始切换镜头。
+        Coroutine menuFade = StartCoroutine(FadeCanvasGroup(menuCanvasGroup, 0f, fadeOutDuration));
+        AudioManager audio = AudioManager.Instance;
+        if (audio != null)
+            yield return audio.FadeOutMenuMusic(fadeOutDuration);
+        yield return menuFade;
 
         SetMenuVisible(false);
         Cursor.lockState = CursorLockMode.Locked;
@@ -119,8 +109,9 @@ public sealed class MainMenuController : MonoBehaviour
         // 降低菜单镜头的优先级，等待 Cinemachine 切换到第三人称镜头。
         if (menuCamera != null && gameplayCamera != null)
             menuCamera.Priority = gameplayCamera.Priority - 1;
+        AudioManager.Instance?.FadeInGameplayMusic(gameUIFadeDuration);
         yield return null;
-        if (cameraBrain != null && gameplayCamera != null)
+        if (cameraBrain != null && menuCamera != null && gameplayCamera != null)
         {
             while (cameraBrain.IsBlending || cameraBrain.ActiveVirtualCamera != gameplayCamera)
                 yield return null;
@@ -128,7 +119,6 @@ public sealed class MainMenuController : MonoBehaviour
 
         // 镜头交接完成后才允许玩家移动和转动视角。
         SetGameplayControl(true);
-        AudioManager.Instance?.PlayGameplayMusic();
         // 新游戏正式开始时接取初始任务；没有任务管理器时安全跳过。
         QuestManager.Instance?.AcceptStartingQuest();
         Cursor.lockState = CursorLockMode.Locked;

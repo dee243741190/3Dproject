@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class PlayerController : MonoBehaviour
 {
@@ -21,11 +22,18 @@ public class PlayerController : MonoBehaviour
     [Header("Ground Check")]
     public float playerHeight = 2f; //角色高度，用于地面检测
     public LayerMask Ground; //地面检测层级
-    bool grounded; 
+    bool grounded;
 
-    [Header("Footsteps")]
-    [SerializeField] private AudioSource footstepSource;
+    [Header("Player SFX")]
+    [FormerlySerializedAs("footstepSource")]
+    [SerializeField] private AudioSource playerSFXSource;
     [SerializeField] private AudioClip[] footstepClips;
+
+    [Header("Pickup")]
+    [SerializeField] private AudioClip pickupClip;
+
+    [Header("Jump Sound")]
+    [SerializeField] private AudioClip jumpClip;
 
     public Transform orientation; //角色方向参考
 
@@ -44,17 +52,26 @@ public class PlayerController : MonoBehaviour
 
     public void PlayFootstep()
     {
-        if (!isActiveAndEnabled || !grounded || IsPushing)
+        if (!isActiveAndEnabled || !grounded || (IsPushing && verticalInput <= 0f))
             return;
 
-        AudioManager.Instance?.PlayFootstep(footstepSource, footstepClips);
+        AudioManager.Instance?.PlayFootstep(playerSFXSource, footstepClips);
+    }
+
+    public void PlayPickupSound()
+    {
+        PlayPlayerSound(pickupClip);
+    }
+
+    private void PlayPlayerSound(AudioClip clip)
+    {
+        if (playerSFXSource != null && clip != null)
+            playerSFXSource.PlayOneShot(clip);
     }
 
     private void Awake()
     {
         animator = GetComponentInChildren<Animator>();
-        if (animator != null && animator.gameObject != gameObject)
-            animator.gameObject.AddComponent<FootstepAnimationEvents>().Player = this;
     }
 
     void Start()
@@ -79,12 +96,13 @@ public class PlayerController : MonoBehaviour
 
         MyInput();
 
-        //推动动画的优先级最高。推动过程中无论 W 是否按下，都不允许 Run 抢占。
+        // 进入推箱状态后禁用跑步，只有向前输入才播放推箱动画和音效。
         if (IsPushing)
         {
+            bool hasForwardInput = verticalInput > 0f;
             animator.SetBool("Run", false);
-            animator.SetBool("Push", true);
-            AudioManager.Instance?.SetPushLoopPlaying(verticalInput > 0f);
+            animator.SetBool("Push", hasForwardInput);
+            AudioManager.Instance?.SetPushLoopPlaying(hasForwardInput);
         }
         else
         {
@@ -93,13 +111,13 @@ public class PlayerController : MonoBehaviour
         }
         SpeedControl(); //限制最大速度
 
-        if (grounded) 
+        if (grounded)
             rb.drag = groundDrag; //设置地面阻力，防止角色滑行
         else
             rb.drag = 0; //空中阻力为0，保持空中惯性
     }
 
-    void FixedUpdate() 
+    void FixedUpdate()
     {
         if (BackpackUIController.IsAnyBackpackOpen)
         {
@@ -109,7 +127,7 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        MovePlayer(); 
+        MovePlayer();
         rb.AddForce(Physics.gravity * (gravityMultiplier - 1f), ForceMode.Acceleration); //应用自定义重力
     }
 
@@ -181,7 +199,7 @@ public class PlayerController : MonoBehaviour
         if (flatVel.magnitude > currentMaxSpeed) //如果水平速度超过当前状态的最大速度
         {
             Vector3 limitedVel = flatVel.normalized * currentMaxSpeed; //限制水平速度为当前最大速度
-            rb.velocity = new Vector3(limitedVel.x, rb.velocity.y, limitedVel.z); 
+            rb.velocity = new Vector3(limitedVel.x, rb.velocity.y, limitedVel.z);
         }
     }
 
@@ -190,6 +208,7 @@ public class PlayerController : MonoBehaviour
         animator.SetTrigger("Jump"); //触发跳跃动画
         rb.velocity = new Vector3(rb.velocity.x, 0f, rb.velocity.z); //重置垂直速度，确保跳跃高度一致
         rb.AddForce(transform.up * jumpForce, ForceMode.Impulse); //施加向上的冲力，触发跳跃
+        PlayPlayerSound(jumpClip);
     }
 
     private void ResetJump() //重置跳跃冷却
@@ -215,10 +234,7 @@ public class PlayerController : MonoBehaviour
 
         //Update 的执行顺序不固定，进入推动的当帧就关闭 Run，避免闪一下跑步动画。
         if (animator != null)
-        {
             animator.SetBool("Run", false);
-            animator.SetBool("Push", true);
-        }
         return true; //通知箱子脚本：玩家已经成功进入推动状态。
     }
 
@@ -230,7 +246,7 @@ public class PlayerController : MonoBehaviour
 
         pushedBox = null;
         AudioManager.Instance?.SetPushLoopPlaying(false);
-        pushDirection = Vector3.zero; 
+        pushDirection = Vector3.zero;
         if (animator != null)
             animator.SetBool("Push", false); //退出推箱动画，恢复待机或普通移动动画。
     }
@@ -239,18 +255,5 @@ public class PlayerController : MonoBehaviour
     private void OnDisable()
     {
         EndPush();
-    }
-
-}
-
-// 动画事件发送给 Animator 所在对象，由运行时添加的组件转发给玩家根对象。
-internal sealed class FootstepAnimationEvents : MonoBehaviour
-{
-    internal PlayerController Player { get; set; }
-
-    public void PlayFootstep()
-    {
-        if (Player != null)
-            Player.PlayFootstep();
     }
 }

@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Audio;
 
@@ -7,14 +8,15 @@ public sealed class AudioManager : MonoBehaviour
     private const string MasterVolumeKey = "Audio.MasterVolume";
     private const string MusicVolumeKey = "Audio.MusicVolume";
     private const string SfxVolumeKey = "Audio.SfxVolume";
+    private const float DefaultVolume = 1f;
+    private const string MasterParameter = "Master";
+    private const string MusicParameter = "BGM";
+    private const string SfxParameter = "SFX";
 
     public static AudioManager Instance { get; private set; }
 
     [Header("Mixer")]
     [SerializeField] private AudioMixer mixer;
-    [SerializeField] private string masterParameter = "BGM";
-    [SerializeField] private string musicParameter = "Music";
-    [SerializeField] private string sfxParameter = "MyExposedParam 2";
 
     [Header("Music")]
     [SerializeField] private AudioSource musicSource;
@@ -25,9 +27,9 @@ public sealed class AudioManager : MonoBehaviour
     [SerializeField] private AudioSource pushSource;
     [SerializeField] private AudioClip pushLoop;
 
-    public float MasterVolume => PlayerPrefs.GetFloat(MasterVolumeKey, 0.7f);
-    public float MusicVolume => PlayerPrefs.GetFloat(MusicVolumeKey, 0.7f);
-    public float SfxVolume => PlayerPrefs.GetFloat(SfxVolumeKey, 0.8f);
+    public float MasterVolume => PlayerPrefs.GetFloat(MasterVolumeKey, DefaultVolume);
+    public float MusicVolume => PlayerPrefs.GetFloat(MusicVolumeKey, DefaultVolume);
+    public float SfxVolume => PlayerPrefs.GetFloat(SfxVolumeKey, DefaultVolume);
 
     private void OnEnable()
     {
@@ -42,13 +44,47 @@ public sealed class AudioManager : MonoBehaviour
 
     private void Start()
     {
-        ApplyMixerVolumes(MasterVolume, MusicVolume, SfxVolume);
+        RestoreSavedVolumes();
         PlayMusic(menuMusic != null ? menuMusic : gameplayMusic);
     }
 
     public void PlayGameplayMusic()
     {
         PlayMusic(gameplayMusic);
+    }
+
+    internal void FadeInGameplayMusic(float duration)
+    {
+        if (musicSource == null || gameplayMusic == null)
+            return;
+
+        float targetVolume = musicSource.volume;
+        musicSource.volume = 0f;
+        PlayGameplayMusic();
+        StartCoroutine(FadeMusicVolume(targetVolume, duration));
+    }
+
+    internal IEnumerator FadeOutMenuMusic(float duration)
+    {
+        if (musicSource == null || !musicSource.isPlaying)
+            yield break;
+
+        float startingVolume = musicSource.volume;
+        yield return FadeMusicVolume(0f, duration);
+        musicSource.Stop();
+        musicSource.volume = startingVolume;
+    }
+
+    private IEnumerator FadeMusicVolume(float targetVolume, float duration)
+    {
+        float startingVolume = musicSource.volume;
+        for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
+        {
+            musicSource.volume = Mathf.Lerp(startingVolume, targetVolume, elapsed / duration);
+            yield return null;
+        }
+
+        musicSource.volume = targetVolume;
     }
 
     private void PlayMusic(AudioClip clip)
@@ -103,14 +139,19 @@ public sealed class AudioManager : MonoBehaviour
         PlayerPrefs.Save();
     }
 
-    private void ApplyMixerVolumes(float master, float music, float sfx)
+    internal void RestoreSavedVolumes()
+    {
+        ApplyMixerVolumes(MasterVolume, MusicVolume, SfxVolume);
+    }
+
+    internal void ApplyMixerVolumes(float master, float music, float sfx)
     {
         if (mixer == null)
             return;
 
-        SetMixerVolume(masterParameter, master);
-        SetMixerVolume(musicParameter, music);
-        SetMixerVolume(sfxParameter, sfx);
+        SetMixerVolume(MasterParameter, master);
+        SetMixerVolume(MusicParameter, music);
+        SetMixerVolume(SfxParameter, sfx);
     }
 
     private void SetMixerVolume(string parameter, float volume)

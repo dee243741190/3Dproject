@@ -67,8 +67,7 @@ public sealed class PauseMenuController : MonoBehaviour
         if (isPaused && settingsWasOpen &&
             (settingsPanel == null || !settingsPanel.activeSelf))
         {
-            settingsWasOpen = false;
-            SetPauseInteraction(true);
+            OnSettingsClosed();
         }
 
         // 仅在按下 Esc 的这一帧处理暂停、恢复或关闭设置面板。
@@ -79,8 +78,7 @@ public sealed class PauseMenuController : MonoBehaviour
         {
             // 设置面板打开时，Esc 优先返回暂停菜单，而不是直接恢复游戏。
             settingsPanel.SetActive(false);
-            settingsWasOpen = false;
-            SetPauseInteraction(true);
+            OnSettingsClosed();
             return;
         }
 
@@ -174,6 +172,16 @@ public sealed class PauseMenuController : MonoBehaviour
         settingsPanel.SetActive(true);
         // 将设置面板移到同一 Canvas 的最上层，保证它显示在暂停菜单之上。
         settingsPanel.transform.SetAsLastSibling();
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+    }
+
+    private void OnSettingsClosed()
+    {
+        settingsWasOpen = false;
+        SetPauseInteraction(true);
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
     }
 
     public void ReturnToMainMenu()
