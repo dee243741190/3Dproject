@@ -1,15 +1,18 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 [DisallowMultipleComponent]
 public sealed class AudioSettingsPanel : MonoBehaviour
 {
     [SerializeField] private Slider masterSlider;
-    [SerializeField] private Slider musicSlider;
+    [FormerlySerializedAs("musicSlider")]
+    [SerializeField] private Slider bgmSlider;
     [SerializeField] private Slider sfxSlider;
     [SerializeField] private TMP_Text masterPercent;
-    [SerializeField] private TMP_Text musicPercent;
+    [FormerlySerializedAs("musicPercent")]
+    [SerializeField] private TMP_Text bgmPercent;
     [SerializeField] private TMP_Text sfxPercent;
 
     [Header("Buttons")]
@@ -22,7 +25,7 @@ public sealed class AudioSettingsPanel : MonoBehaviour
     {
         RefreshFromSavedVolumes();
         masterSlider?.onValueChanged.AddListener(OnSliderChanged);
-        musicSlider?.onValueChanged.AddListener(OnSliderChanged);
+        bgmSlider?.onValueChanged.AddListener(OnSliderChanged);
         sfxSlider?.onValueChanged.AddListener(OnSliderChanged);
         applyButton?.onClick.AddListener(Apply);
         backButton?.onClick.AddListener(Close);
@@ -36,7 +39,7 @@ public sealed class AudioSettingsPanel : MonoBehaviour
     private void OnDisable()
     {
         masterSlider?.onValueChanged.RemoveListener(OnSliderChanged);
-        musicSlider?.onValueChanged.RemoveListener(OnSliderChanged);
+        bgmSlider?.onValueChanged.RemoveListener(OnSliderChanged);
         sfxSlider?.onValueChanged.RemoveListener(OnSliderChanged);
         applyButton?.onClick.RemoveListener(Apply);
         backButton?.onClick.RemoveListener(Close);
@@ -70,13 +73,13 @@ public sealed class AudioSettingsPanel : MonoBehaviour
             return false;
 
         float master = masterSlider != null ? masterSlider.normalizedValue : audio.MasterVolume;
-        float music = musicSlider != null ? musicSlider.normalizedValue : audio.MusicVolume;
-        float sfx = sfxSlider != null ? sfxSlider.normalizedValue : audio.SfxVolume;
+        float bgm = bgmSlider != null ? bgmSlider.normalizedValue : audio.BGMVolume;
+        float sfx = sfxSlider != null ? sfxSlider.normalizedValue : audio.SFXVolume;
 
         if (save)
-            audio.SaveVolumes(master, music, sfx);
+            audio.SaveVolumes(master, bgm, sfx);
         else
-            audio.ApplyMixerVolumes(master, music, sfx);
+            audio.ApplyMixerVolumes(master, bgm, sfx);
         hasUnsavedPreview = !save;
         return true;
     }
@@ -87,8 +90,8 @@ public sealed class AudioSettingsPanel : MonoBehaviour
         if (audio != null)
         {
             SetSliderVolume(masterSlider, audio.MasterVolume);
-            SetSliderVolume(musicSlider, audio.MusicVolume);
-            SetSliderVolume(sfxSlider, audio.SfxVolume);
+            SetSliderVolume(bgmSlider, audio.BGMVolume);
+            SetSliderVolume(sfxSlider, audio.SFXVolume);
         }
 
         UpdatePercentLabels();
@@ -103,7 +106,7 @@ public sealed class AudioSettingsPanel : MonoBehaviour
     private void UpdatePercentLabels()
     {
         SetPercentLabel(masterSlider, masterPercent);
-        SetPercentLabel(musicSlider, musicPercent);
+        SetPercentLabel(bgmSlider, bgmPercent);
         SetPercentLabel(sfxSlider, sfxPercent);
     }
 

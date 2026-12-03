@@ -99,7 +99,7 @@ public sealed class MainMenuController : MonoBehaviour
         Coroutine menuFade = StartCoroutine(FadeCanvasGroup(menuCanvasGroup, 0f, fadeOutDuration));
         AudioManager audio = AudioManager.Instance;
         if (audio != null)
-            yield return audio.FadeOutMenuMusic(fadeOutDuration);
+            yield return audio.FadeOutMenuBGM(fadeOutDuration);
         yield return menuFade;
 
         SetMenuVisible(false);
@@ -109,7 +109,7 @@ public sealed class MainMenuController : MonoBehaviour
         // 降低菜单镜头的优先级，等待 Cinemachine 切换到第三人称镜头。
         if (menuCamera != null && gameplayCamera != null)
             menuCamera.Priority = gameplayCamera.Priority - 1;
-        AudioManager.Instance?.FadeInGameplayMusic(gameUIFadeDuration);
+        AudioManager.Instance?.FadeInGameplayBGM(gameUIFadeDuration);
         yield return null;
         if (cameraBrain != null && menuCamera != null && gameplayCamera != null)
         {

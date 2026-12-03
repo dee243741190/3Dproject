@@ -1,7 +1,6 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 public class PlayerController : MonoBehaviour
 {
@@ -24,17 +23,6 @@ public class PlayerController : MonoBehaviour
     public LayerMask Ground; //地面检测层级
     bool grounded;
 
-    [Header("Player SFX")]
-    [FormerlySerializedAs("footstepSource")]
-    [SerializeField] private AudioSource playerSFXSource;
-    [SerializeField] private AudioClip[] footstepClips;
-
-    [Header("Pickup")]
-    [SerializeField] private AudioClip pickupClip;
-
-    [Header("Jump Sound")]
-    [SerializeField] private AudioClip jumpClip;
-
     public Transform orientation; //角色方向参考
 
     float horizontalInput; //水平方向输入
@@ -52,21 +40,10 @@ public class PlayerController : MonoBehaviour
 
     public void PlayFootstep()
     {
-        if (!isActiveAndEnabled || !grounded || (IsPushing && verticalInput <= 0f))
+        if (!isActiveAndEnabled || !grounded)
             return;
 
-        AudioManager.Instance?.PlayFootstep(playerSFXSource, footstepClips);
-    }
-
-    public void PlayPickupSound()
-    {
-        PlayPlayerSound(pickupClip);
-    }
-
-    private void PlayPlayerSound(AudioClip clip)
-    {
-        if (playerSFXSource != null && clip != null)
-            playerSFXSource.PlayOneShot(clip);
+        AudioManager.Instance?.PlayFootstep();
     }
 
     private void Awake()
@@ -96,19 +73,10 @@ public class PlayerController : MonoBehaviour
 
         MyInput();
 
-        // 进入推箱状态后禁用跑步，只有向前输入才播放推箱动画和音效。
-        if (IsPushing)
-        {
-            bool hasForwardInput = verticalInput > 0f;
-            animator.SetBool("Run", false);
-            animator.SetBool("Push", hasForwardInput);
-            AudioManager.Instance?.SetPushLoopPlaying(hasForwardInput);
-        }
-        else
-        {
-            animator.SetBool("Push", false);
-            animator.SetBool("Run", horizontalInput != 0f || verticalInput != 0f);
-        }
+        // 进入推箱状态就播放推动画，向前推时才播放推箱声。
+        animator.SetBool("Push", IsPushing);
+        animator.SetBool("Run", !IsPushing && (horizontalInput != 0f || verticalInput != 0f));
+        AudioManager.Instance?.SetPushLoopPlaying(IsPushing && verticalInput > 0f);
         SpeedControl(); //限制最大速度
 
         if (grounded)
@@ -208,7 +176,7 @@ public class PlayerController : MonoBehaviour
         animator.SetTrigger("Jump"); //触发跳跃动画
         rb.velocity = new Vector3(rb.velocity.x, 0f, rb.velocity.z); //重置垂直速度，确保跳跃高度一致
         rb.AddForce(transform.up * jumpForce, ForceMode.Impulse); //施加向上的冲力，触发跳跃
-        PlayPlayerSound(jumpClip);
+        AudioManager.Instance?.PlayJumpSFX();
     }
 
     private void ResetJump() //重置跳跃冷却

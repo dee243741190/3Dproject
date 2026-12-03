@@ -80756,7 +80756,7 @@ GameObject:
   - component: {fileID: 307586547}
   - component: {fileID: 307586548}
   m_Layer: 0
-  m_Name: masterVolume
+  m_Name: Master Volume Slider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -115392,11 +115392,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3013820112600977529, guid: 47e00347cd495a246bec76422b70a331,
         type: 3}
-      propertyPath: jumpClip
-      value: 
-      objectReference: {fileID: 8300000, guid: f929e398a22b5ff40908322abfad2a48, type: 3}
-    - target: {fileID: 3013820112600977529, guid: 47e00347cd495a246bec76422b70a331,
-        type: 3}
       propertyPath: m_Enabled
       value: 1
       objectReference: {fileID: 0}
@@ -115407,49 +115402,9 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3013820112600977529, guid: 47e00347cd495a246bec76422b70a331,
         type: 3}
-      propertyPath: pickupClip
-      value: 
-      objectReference: {fileID: 8300000, guid: b20a15d767985c84795b1b0940d23fe2, type: 3}
-    - target: {fileID: 3013820112600977529, guid: 47e00347cd495a246bec76422b70a331,
-        type: 3}
-      propertyPath: footstepSource
-      value: 
-      objectReference: {fileID: 1484479258}
-    - target: {fileID: 3013820112600977529, guid: 47e00347cd495a246bec76422b70a331,
-        type: 3}
-      propertyPath: playerSFXSource
-      value: 
-      objectReference: {fileID: 1484479258}
-    - target: {fileID: 3013820112600977529, guid: 47e00347cd495a246bec76422b70a331,
-        type: 3}
       propertyPath: gravityMultiplier
       value: 2
       objectReference: {fileID: 0}
-    - target: {fileID: 3013820112600977529, guid: 47e00347cd495a246bec76422b70a331,
-        type: 3}
-      propertyPath: footstepClips.Array.size
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: 3013820112600977529, guid: 47e00347cd495a246bec76422b70a331,
-        type: 3}
-      propertyPath: footstepClips.Array.data[0]
-      value: 
-      objectReference: {fileID: 8300000, guid: f929e398a22b5ff40908322abfad2a48, type: 3}
-    - target: {fileID: 3013820112600977529, guid: 47e00347cd495a246bec76422b70a331,
-        type: 3}
-      propertyPath: footstepClips.Array.data[1]
-      value: 
-      objectReference: {fileID: 8300000, guid: f8abef88e4733754193d309ddc647d20, type: 3}
-    - target: {fileID: 3013820112600977529, guid: 47e00347cd495a246bec76422b70a331,
-        type: 3}
-      propertyPath: footstepClips.Array.data[2]
-      value: 
-      objectReference: {fileID: 8300000, guid: 455461613d0b71745b31a6699903a655, type: 3}
-    - target: {fileID: 3013820112600977529, guid: 47e00347cd495a246bec76422b70a331,
-        type: 3}
-      propertyPath: footstepClips.Array.data[3]
-      value: 
-      objectReference: {fileID: 8300000, guid: 1cf526199172a744f8bf9411822ca2f4, type: 3}
     - target: {fileID: 3095169426353427790, guid: 47e00347cd495a246bec76422b70a331,
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -182572,7 +182527,7 @@ GameObject:
   - component: {fileID: 691313344}
   - component: {fileID: 691313345}
   m_Layer: 0
-  m_Name: SfxVolume
+  m_Name: SFX Volume Slider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -188311,7 +188266,7 @@ GameObject:
   - component: {fileID: 715853394}
   - component: {fileID: 715853393}
   m_Layer: 0
-  m_Name: masterVolumePercent
+  m_Name: Master Volume Percent
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -194530,11 +194485,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: facfc41e08e04c69b2ea584150e4d373, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  mixer: {fileID: 24100000, guid: ecd581b79a679df4ca2f8466a9e691b0, type: 2}
-  musicSource: {fileID: 1937558194}
-  menuMusic: {fileID: 8300000, guid: 2405959c332f59d4299eaa09d4eee88e, type: 3}
-  gameplayMusic: {fileID: 8300000, guid: 039b7ad854608364484288368fc9c119, type: 3}
-  pushSource: {fileID: 1484479258}
+  mixer: {fileID: 24100000, guid: 611056450a253df4a8b45c06c073872b, type: 2}
+  bgmSource: {fileID: 1937558194}
+  menuBGM: {fileID: 8300000, guid: 2405959c332f59d4299eaa09d4eee88e, type: 3}
+  gameplayBGM: {fileID: 8300000, guid: 039b7ad854608364484288368fc9c119, type: 3}
+  oneShotSFXSource: {fileID: 8375826902876481039}
+  footstepClips:
+  - {fileID: 8300000, guid: f929e398a22b5ff40908322abfad2a48, type: 3}
+  - {fileID: 8300000, guid: f8abef88e4733754193d309ddc647d20, type: 3}
+  - {fileID: 8300000, guid: 455461613d0b71745b31a6699903a655, type: 3}
+  - {fileID: 8300000, guid: 1cf526199172a744f8bf9411822ca2f4, type: 3}
+  jumpClip: {fileID: 8300000, guid: f929e398a22b5ff40908322abfad2a48, type: 3}
+  pickupClip: {fileID: 8300000, guid: b20a15d767985c84795b1b0940d23fe2, type: 3}
   pushLoop: {fileID: 8300000, guid: d041fcc8191ebea4a8efffe37c0bf4e8, type: 3}
 --- !u!4 &743018120
 Transform:
@@ -197135,7 +197097,7 @@ GameObject:
   - component: {fileID: 754651702}
   - component: {fileID: 754651701}
   m_Layer: 0
-  m_Name: SfxVolumePercent
+  m_Name: SFX Volume Percent
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -281504,7 +281466,7 @@ GameObject:
   - component: {fileID: 1074632349}
   - component: {fileID: 1074632350}
   m_Layer: 0
-  m_Name: bgmVolume (1)
+  m_Name: BGM Volume Slider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -360934,7 +360896,7 @@ GameObject:
   - component: {fileID: 1421891355}
   - component: {fileID: 1421891354}
   m_Layer: 0
-  m_Name: masterVolumeLabel
+  m_Name: Master Volume Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -360979,7 +360941,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u603B\u97F3\u91CF"
+  m_text: Master
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 46f1d491dc53beb4a93a0d23b73ff257, type: 2}
   m_sharedMaterial: {fileID: 2343629791598688810, guid: 46f1d491dc53beb4a93a0d23b73ff257,
@@ -375564,15 +375526,15 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1484479259}
-  - component: {fileID: 1484479258}
+  - component: {fileID: 8375826902876481039}
   m_Layer: 0
-  m_Name: sfx
+  m_Name: SFX
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!82 &1484479258
+--- !u!82 &8375826902876481039
 AudioSource:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -375581,7 +375543,7 @@ AudioSource:
   m_GameObject: {fileID: 1484479257}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: -5501548977938299636, guid: ecd581b79a679df4ca2f8466a9e691b0,
+  OutputAudioMixerGroup: {fileID: -1113313395701894766, guid: 611056450a253df4a8b45c06c073872b,
     type: 2}
   m_audioClip: {fileID: 0}
   m_PlayOnAwake: 0
@@ -422026,7 +421988,7 @@ GameObject:
   - component: {fileID: 1685222788}
   - component: {fileID: 1685222787}
   m_Layer: 0
-  m_Name: bgmVolumePercent (1)
+  m_Name: BGM Volume Percent
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -439468,7 +439430,7 @@ GameObject:
   - component: {fileID: 1749025570}
   - component: {fileID: 1749025569}
   m_Layer: 0
-  m_Name: SfxVolumeLabel
+  m_Name: SFX Volume Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -439513,7 +439475,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u97F3\u6548\u97F3\u91CF"
+  m_text: SFX
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 46f1d491dc53beb4a93a0d23b73ff257, type: 2}
   m_sharedMaterial: {fileID: 2343629791598688810, guid: 46f1d491dc53beb4a93a0d23b73ff257,
@@ -483302,7 +483264,7 @@ GameObject:
   - component: {fileID: 1937558195}
   - component: {fileID: 1937558194}
   m_Layer: 0
-  m_Name: bgm
+  m_Name: BGM
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -483317,7 +483279,7 @@ AudioSource:
   m_GameObject: {fileID: 1937558193}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: -2299939223612221959, guid: ecd581b79a679df4ca2f8466a9e691b0,
+  OutputAudioMixerGroup: {fileID: 5224452836727325333, guid: 611056450a253df4a8b45c06c073872b,
     type: 2}
   m_audioClip: {fileID: 0}
   m_PlayOnAwake: 0
@@ -502139,7 +502101,7 @@ GameObject:
   - component: {fileID: 2015623188}
   - component: {fileID: 2015623187}
   m_Layer: 0
-  m_Name: bgmVolumeLabel (1)
+  m_Name: BGM Volume Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -502184,7 +502146,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u97F3\u4E50\u97F3\u91CF"
+  m_text: BGM
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 46f1d491dc53beb4a93a0d23b73ff257, type: 2}
   m_sharedMaterial: {fileID: 2343629791598688810, guid: 46f1d491dc53beb4a93a0d23b73ff257,
@@ -515848,10 +515810,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   masterSlider: {fileID: 307586548}
-  musicSlider: {fileID: 1074632350}
+  bgmSlider: {fileID: 1074632350}
   sfxSlider: {fileID: 691313345}
   masterPercent: {fileID: 715853393}
-  musicPercent: {fileID: 1685222787}
+  bgmPercent: {fileID: 1685222787}
   sfxPercent: {fileID: 754651701}
   backButton: {fileID: 769548801}
   applyButton: {fileID: 1669589818}

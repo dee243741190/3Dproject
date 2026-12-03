@@ -123,8 +123,7 @@ public class NearbyPickup : MonoBehaviour
             return; //添加失败时不能销毁地面物品
         }
 
-        if (player != null)
-            player.GetComponentInParent<PlayerController>()?.PlayPickupSound();
+        AudioManager.Instance?.PlayPickupSFX();
         SetNearby(false); //拾取成功后关闭描边和提示
         currentTarget = null; //清空目标，让下一帧选择其他拾取物
         gameObject.SetActive(false); //立即停用，避免 Destroy 生效前再次显示或响应输入
