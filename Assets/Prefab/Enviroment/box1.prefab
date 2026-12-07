@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 8243429914396428841}
   - component: {fileID: 9093225515677263829}
   - component: {fileID: 8216855610000065038}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Text (TMP)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -182,9 +182,9 @@ GameObject:
   m_Component:
   - component: {fileID: 647479209427966365}
   - component: {fileID: 8846400551276284501}
-  m_Layer: 9
+  m_Layer: 6
   m_Name: box1
-  m_TagString: Untagged
+  m_TagString: Box
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -199,7 +199,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0.02743313, z: 0, w: 0.99962366}
   m_LocalPosition: {x: -27.928183, y: 0.122999996, z: -2.082236}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.495, y: 1.495, z: 1.495}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4100964544286500856}
@@ -240,6 +240,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: Box_1
+      objectReference: {fileID: 0}
+    - target: {fileID: 92855279926584434, guid: 739602b3acb3dbc48a43e060a5a097a0,
+        type: 3}
+      propertyPath: m_Layer
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 92855279926584434, guid: 739602b3acb3dbc48a43e060a5a097a0,
         type: 3}
@@ -308,8 +313,18 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5276510224540180822, guid: 739602b3acb3dbc48a43e060a5a097a0,
         type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 5276510224540180822, guid: 739602b3acb3dbc48a43e060a5a097a0,
+        type: 3}
       propertyPath: m_StaticEditorFlags
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6308551767483171964, guid: 739602b3acb3dbc48a43e060a5a097a0,
+        type: 3}
+      propertyPath: m_Layer
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 6308551767483171964, guid: 739602b3acb3dbc48a43e060a5a097a0,
         type: 3}

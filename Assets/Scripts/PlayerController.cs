@@ -7,6 +7,9 @@ public class PlayerController : MonoBehaviour
     [Header("Movement")]
     public float moveSpeed = 7f; //最大水平移动速度
     public float groundDrag = 7f; //地面阻力
+    [Min(0f)] public float groundBraking = 90f; //地面松键或反向时的水平减速度
+    [Min(0f)] public float airBraking = 40f; //空中松键时的水平减速度
+    [Min(0f)] public float airTurnAcceleration = 60f; //空中急转时的水平加速度
 
     public float jumpForce = 12f; //跳跃力度
     public float jumpCooldown = 0.25f; //跳跃冷却时间，防止连续触发
@@ -28,7 +31,6 @@ public class PlayerController : MonoBehaviour
     float horizontalInput; //水平方向输入
     float verticalInput; //垂直方向输入
 
-    Vector3 moveDirection; //三维移动方向
 
     Rigidbody rb; //角色刚体组件
     Animator animator; //角色动画组件
@@ -77,7 +79,17 @@ public class PlayerController : MonoBehaviour
         animator.SetBool("Push", IsPushing);
         animator.SetBool("Run", !IsPushing && (horizontalInput != 0f || verticalInput != 0f));
         AudioManager.Instance?.SetPushLoopPlaying(IsPushing && verticalInput > 0f);
-        SpeedControl(); //限制最大速度
+
+        if (IsPushing)
+        {
+            Vector3 velocity = rb.velocity;
+            Vector3 horizontalVelocity = new Vector3(velocity.x, 0f, velocity.z);
+            if (horizontalVelocity.sqrMagnitude > pushMoveSpeed * pushMoveSpeed)
+            {
+                horizontalVelocity = Vector3.ClampMagnitude(horizontalVelocity, pushMoveSpeed);
+                rb.velocity = new Vector3(horizontalVelocity.x, velocity.y, horizontalVelocity.z);
+            }
+        }
 
         if (grounded)
             rb.drag = groundDrag; //设置地面阻力，防止角色滑行
@@ -122,30 +134,29 @@ public class PlayerController : MonoBehaviour
     private void MovePlayer()
     {
         //推动位移由 PushableBox 统一计算并同时应用给角色和箱子。
-        //这里不能再单独 AddForce，否则两者速度不同，距离会越推越远。
         if (IsPushing)
             return;
 
-        moveDirection = orientation.forward * verticalInput + orientation.right * horizontalInput;
+        Vector3 moveDirection = orientation.forward * verticalInput + orientation.right * horizontalInput;
+        moveDirection.y = 0f;
+        Vector3 targetVelocity = moveDirection.normalized * moveSpeed;
 
-        // 有输入：沿用原本的AddForce推力逻辑
-        if (moveDirection.magnitude > 0.01f)
+        Vector3 velocity = rb.velocity;
+        Vector3 horizontalVelocity = new Vector3(velocity.x, 0f, velocity.z);
+        float acceleration = moveSpeed * 10f * (grounded ? 1f : airMultiplier);
+
+        if (targetVelocity == Vector3.zero)
         {
-            if (grounded)
-            {
-                rb.AddForce(
-                    moveDirection.normalized * moveSpeed * 10f,
-                    ForceMode.Force
-                ); //地面移动
-            }
-            else
-            {
-                rb.AddForce(
-                    moveDirection.normalized * moveSpeed * 10f * airMultiplier,
-                    ForceMode.Force
-                ); //空中移动，乘以空中移动倍率
-            }
+            acceleration = grounded ? groundBraking : airBraking;
         }
+        else if (Vector3.Dot(horizontalVelocity, targetVelocity) < 0f)
+        {
+            acceleration = grounded ? groundBraking : airTurnAcceleration;
+        }
+
+        //只调整水平速度，跳跃和下落继续由竖直速度控制。
+        horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, targetVelocity, acceleration * Time.fixedDeltaTime);
+        rb.velocity = new Vector3(horizontalVelocity.x, velocity.y, horizontalVelocity.z);
     }
 
     //由当前推动的箱子调用，确保角色和箱子使用完全相同的水平位移。
@@ -158,18 +169,6 @@ public class PlayerController : MonoBehaviour
         rb.MovePosition(rb.position + movementDelta);
     }
 
-
-    private void SpeedControl() //限制最大速度
-    {
-        Vector3 flatVel = new Vector3(rb.velocity.x, 0f, rb.velocity.z); //获取水平速度分量
-
-        float currentMaxSpeed = IsPushing ? pushMoveSpeed : moveSpeed;
-        if (flatVel.magnitude > currentMaxSpeed) //如果水平速度超过当前状态的最大速度
-        {
-            Vector3 limitedVel = flatVel.normalized * currentMaxSpeed; //限制水平速度为当前最大速度
-            rb.velocity = new Vector3(limitedVel.x, rb.velocity.y, limitedVel.z);
-        }
-    }
 
     private void Jump()
     {
