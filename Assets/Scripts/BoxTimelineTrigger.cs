@@ -6,17 +6,16 @@ using UnityEngine.Playables;
 [RequireComponent(typeof(PlayableDirector))]
 public class BoxTimelineTrigger : MonoBehaviour
 {
-    // 在 Inspector 中拖入动画轨道控制的机关物体，例如 BoxTrigger。
-    [SerializeField] private Transform movingObject;
 
-    private PlayableDirector director;
-    // 记录机关是否已经触发，防止箱子反复进入时重播。
-    private bool hasPlayed;
+    [SerializeField] private Transform movingObject;    // 在 Inspector 中拖入动画轨道控制的机关物体，例如 BoxTrigger。
+
+    private PlayableDirector director;    // 读取当前物体上的Timeline播放组件，后面用它播放、查看进度和停止。
+
+    private bool hasPlayed;    // 记录机关是否已经触发，防止箱子反复进入时重播。
 
     private void Awake()
     {
-        // 游戏开始时获取同一物体上的播放组件。
-        director = GetComponent<PlayableDirector>();
+        director = GetComponent<PlayableDirector>();    // 游戏开始时获取同一物体上的播放组件。
     }
 
     // 有碰撞体进入圆盘的触发区时，Unity 会调用这个方法。
@@ -24,41 +23,35 @@ public class BoxTimelineTrigger : MonoBehaviour
     {
         // 碰撞体可能在箱子的子物体上，通过它关联的刚体检查箱子本体。
         Rigidbody body = other.attachedRigidbody;
-        // 已触发、进入者不是箱子，或场景引用未配齐时，直接退出。
-        if (hasPlayed || body == null || !body.CompareTag("Box") ||
-            director.playableAsset == null || movingObject == null)
+
+        // || 表示“或者”。下面任意一项成立，就用 return 结束这次触发处理。
+        if (hasPlayed || body == null || !body.CompareTag("Box") ||  //（机关已经触发过；进来的碰撞体没有关联刚体；刚体所在物体的标签不是 Box)
+            director.playableAsset == null || movingObject == null)  //( Director 的 Playable 栏还没指定资产；脚本的 Moving Object 栏还没拖入机关物体。）
             return;
 
-        // 先标记已触发，避免同一箱子的多个碰撞体各自启动一次过场。
+        // 先记下“机关已经触发”，再启动协程。避免同一箱子的多个碰撞体各自启动一次过场。
         hasPlayed = true;
         StartCoroutine(PlayAndKeepFinalPose());
     }
 
     private IEnumerator PlayAndKeepFinalPose()
     {
-        // 同一个 Timeline 会同步播放已绑定的镜头、动画和音效。
-        director.Play();
+        director.Play(); // 播放Timeline过场动画。
 
-        // Inspector 里的 Wrap Mode 设为 Hold，让 Timeline 到结尾后先停在末帧。
-        // yield return null 会等到下一帧再检查，期间游戏继续运行。
-        while (director.playableGraph.IsValid() && director.time < director.duration)
+        // 还没播完，就等到下一帧再检查。（检查动画是否播完）
+        while (director.time < director.duration) //判断「当前播放时间还小于总时长吗？」,没有播放完就继续等待
             yield return null;
 
-        // 如果 Timeline 提前停止，播放图已释放，直接结束协程。
-        if (!director.playableGraph.IsValid())
-            yield break;
+        // 记住机关在动画末帧的位置、旋转和缩放。
+        Vector3 position = movingObject.localPosition;
+        Quaternion rotation = movingObject.localRotation;
+        Vector3 scale = movingObject.localScale;
 
-        // 从末帧读取相对于父物体的位置、旋转和缩放。重录动画后，这里会读到新的值。
-        Vector3 endPosition = movingObject.localPosition;
-        Quaternion endRotation = movingObject.localRotation;
-        Vector3 endScale = movingObject.localScale;
-
-        // 先停止 Timeline，把镜头交还给游戏相机，并等待它释放动画控制。
+        // 确认动画播完后，结束 Timeline 的播放控制，等一帧后让过场镜头可以切回游戏镜头
         director.Stop();
-        yield return null;
+        yield return null; 
 
-        // 把末帧姿态写回机关，让它在过场结束后留在新状态。
-        movingObject.SetLocalPositionAndRotation(endPosition, endRotation);
-        movingObject.localScale = endScale;
+        movingObject.SetLocalPositionAndRotation(position, rotation); // 让机关物体保持动画末帧的位置和旋转。
+        movingObject.localScale = scale; // 让机关物体保持动画末帧的缩放。
     }
 }
