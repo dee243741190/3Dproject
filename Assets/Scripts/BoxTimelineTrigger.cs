@@ -47,7 +47,7 @@ public class BoxTimelineTrigger : MonoBehaviour
         Quaternion rotation = movingObject.localRotation;
         Vector3 scale = movingObject.localScale;
 
-        // 确认动画播完后，结束 Timeline 的播放控制，等一帧后让过场镜头可以切回游戏镜头
+        // 确认动画播完后，结束 Timeline 的播放控制，等一帧后让过场镜头切回游戏镜头
         director.Stop();
         yield return null; 
 
